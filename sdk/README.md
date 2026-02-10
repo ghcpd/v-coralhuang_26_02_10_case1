@@ -67,6 +67,23 @@ If you want to get started with Meltano, we suggest you:
 - See our [online documentation](https://sdk.meltano.com) for instructions on how
 to get started with the SDK.
 
+## Testing
+
+To run the test suite:
+
+```bash
+python -m pytest
+```
+
+### Recent Bug Fixes
+
+**FULL_TABLE Replication Fix (2026-02-10)**
+
+- **Issue**: When a stream's replication method was set to `FULL_TABLE`, it still used bookmarks from state as starting points, causing records to be filtered as if the stream were incremental.
+- **Fix**: Modified `_write_starting_replication_value()` in `singer_sdk/streams/core.py` and SQL stream filtering logic in `singer_sdk/streams/sql.py` to only apply state bookmarks when `replication_method == REPLICATION_INCREMENTAL`.
+- **Behavior Change**: `FULL_TABLE` streams now completely ignore state bookmarks and always emit all records. Incremental streams continue to honor bookmarks as before.
+- **Tests**: Run `python -m pytest tests/core/test_full_table_replication.py` to verify the fix.
+
 ## Contributing back to the SDK
 
 - For more information on how to contribute, see our [Contributors Guide](https://sdk.meltano.com/en/latest/CONTRIBUTING.html).

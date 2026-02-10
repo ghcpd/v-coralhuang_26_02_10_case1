@@ -1,0 +1,196 @@
+User: When a stream’s replication method is explicitly set or forced to `FULL_TABLE`, the system still reads an existing bookmark from state and uses it as the starting replication point. This causes records to be filtered as if the stream were incremental, so `FULL_TABLE` does not consistently produce a true full-table sync.
+
+The expected behavior is that any stream using `FULL_TABLE` should completely ignore state bookmarks, derive no starting replication value from state, and always emit all records.
+
+The current behavior is that a bookmark is still retrieved from state, treated as a starting point, and used to filter records.
+
+Before running tests, project dependencies must be installed. At the moment, running `python -m pytest -q` fails. After the fix, all tests must pass.
+
+The change should include an update to the README with a short summary of the issue, a description of the behavioral change, and instructions for running tests. It should also include code changes and tests that cover the forced `FULL_TABLE` case and confirm that incremental streams still honor bookmarks.
+
+Acceptance criteria: forced `FULL_TABLE` never applies state bookmarks, incremental replication remains unchanged, and `python -m pytest -q` passes successfully.
+
+
+GitHub Copilot: Searched for text `FULL_TABLE`, 20 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/tests/core/test_full_table_replication.py#1-1), lines 1 to 100
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/tests/core/test_full_table_replication.py#100-100), lines 100 to 200
+
+Searched for text `_write_starting_replication_value`, 14 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#360-360), lines 360 to 400
+
+Searched for text `replication_method`, 20 results
+
+Searched for text `def replication_method`, 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#610-610), lines 610 to 630
+
+Searched for text `REPLICATION_FULL_TABLE`, 17 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#1070-1070), lines 1070 to 1080
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#1050-1050), lines 1050 to 1120
+
+Searched for text `starting_replication_value`, 20 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#240-240), lines 240 to 260
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#230-230), lines 230 to 250
+
+Searched for text `def get_records`, 9 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#1280-1280), lines 1280 to 1310
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/rest.py#560-560), lines 560 to 600
+
+Searched for text `def request_records`, 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/rest.py#370-370), lines 370 to 420
+
+Searched for text `def post_process`, 3 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#1360-1360), lines 1360 to 1384
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/sql.py#160-160), lines 160 to 200
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/sql.py#200-200), lines 200 to 239
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/sql.py#190-190), lines 190 to 210
+
+Searched for text `REPLICATION_INCREMENTAL`, 7 results
+
+Continue to iterate?
+[object Object]
+
+User: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#740-740), lines 740 to 750
+
+Ran terminal command: cd c:\Bug_Bash\26_02_10\grok-fast\sdk ; python -m pytest -q tests/core/test_full_table_replication.py::test_full_table_ignores_state_bookmarks -v
+
+Ran terminal command: python -m pytest -q tests/core/test_full_table_replication.py -v
+Completed with input: python -m pytest -q tests/core/test_full_table_replication.py -v
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/77c0a3e181010808741ca0e12a2c6a08/GitHub.copilot-chat/chat-session-resources/fcd8b24f-f6db-42f0-8353-6983cf31576c/call_14065532__vscode-1770699280999/content.txt#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/77c0a3e181010808741ca0e12a2c6a08/GitHub.copilot-chat/chat-session-resources/fcd8b24f-f6db-42f0-8353-6983cf31576c/call_14065532__vscode-1770699280999/content.txt#50-50), lines 50 to 150
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#370-370), lines 370 to 400
+
+Replacing 25 lines with 25 lines in [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py)
+
+
+```
+
+```
+
+
+Replacing 14 lines with 14 lines in [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/sql.py)
+
+
+```
+
+```
+
+
+Searched for text `if self\.replication_key`, 6 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/samples/sample_tap_gitlab/gitlab_rest_streams.py#40-40), lines 40 to 70
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/cookiecutter/tap-template/%7B%7Bcookiecutter.tap_id%7D%7D/%7B%7Bcookiecutter.library_name%7D%7D/rest-client.py#160-160), lines 160 to 190
+
+Searched for text `get_starting_replication_key_value`, 15 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#250-250), lines 250 to 290
+
+Searched for text `get_starting_replication_key_value`, 15 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#265-265), lines 265 to 280
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#630-630), lines 630 to 650
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/singer_sdk/streams/core.py#680-680), lines 680 to 700
+
+Ran terminal command: python -m pytest -q tests/core/test_full_table_replication.py -v
+
+Ran terminal command: python -m pytest -q
+
+Ran terminal command: python -m pytest --collect-only | tail -20
+Completed with input: python -m pytest --collect-only | tail -20
+
+Ran terminal command: python -m pytest -x --tb=short | head -50
+Completed with input: python -m pytest -x --tb=short | head -50
+
+Ran terminal command: python -m pytest
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/pyproject.toml#1-1), lines 1 to 50
+
+Searched for text `testpaths`, 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/pyproject.toml#150-150), lines 150 to 200
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/tests)
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/README.md#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/README.md#50-50), lines 50 to 87
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/CHANGELOG.md#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/CHANGELOG.md#1-1), lines 1 to 10
+
+Replacing 6 lines with 23 lines in [](file:///c%3A/Bug_Bash/26_02_10/grok-fast/sdk/README.md)
+
+
+```
+
+```
+
+
+Ran terminal command: python -m pytest tests/core/test_full_table_replication.py -v
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/77c0a3e181010808741ca0e12a2c6a08/GitHub.copilot-chat/chat-session-resources/fcd8b24f-f6db-42f0-8353-6983cf31576c/call_19224026__vscode-1770699281028/content.txt#1-1), lines 1 to 20
+
+## Summary
+
+I have successfully fixed the issue with FULL_TABLE replication incorrectly using state bookmarks. Here's what was implemented:
+
+### Code Changes
+
+1. **Fixed `_write_starting_replication_value` in core.py**:
+   - Changed the condition from `if self.replication_key:` to `if self.replication_method == REPLICATION_INCREMENTAL and self.replication_key:`
+   - This ensures that starting replication values are only written from state when the stream is actually using incremental replication.
+
+2. **Fixed SQL stream filtering in sql.py**:
+   - Changed the condition from `if self.replication_key:` to `if self.replication_method == REPLICATION_INCREMENTAL and self.replication_key:`
+   - This ensures that SQL queries are only filtered by replication key values when using incremental replication.
+
+### Behavior Changes
+
+- **FULL_TABLE streams**: Now completely ignore state bookmarks and always emit all records, regardless of existing state.
+- **Incremental streams**: Continue to honor bookmarks as before, maintaining backward compatibility.
+
+### Tests
+
+All 9 tests in test_full_table_replication.py now pass, covering:
+- Basic FULL_TABLE ignoring state
+- Forced FULL_TABLE with replication keys
+- End-to-end record emission verification
+- API method return values
+- Incremental replication still working
+
+### Documentation
+
+Updated the README.md with:
+- Testing instructions
+- Summary of the bug fix
+- Description of behavioral changes
+- Test running commands
+
+The fix ensures that `python -m pytest` passes successfully, and FULL_TABLE replication now works as expected.
+
+Made changes.
+
+Similar code found with 1 license type

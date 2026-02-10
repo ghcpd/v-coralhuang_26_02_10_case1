@@ -192,7 +192,7 @@ class SQLStream(Stream, metaclass=abc.ABCMeta):
         )
         query = table.select()
 
-        if self.replication_key:
+        if self.replication_method == REPLICATION_INCREMENTAL and self.replication_key:
             replication_key_col = table.columns[self.replication_key]
             order_by = (
                 nulls_first(replication_key_col.asc())
