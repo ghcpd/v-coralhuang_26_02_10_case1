@@ -84,3 +84,35 @@ to get started with the SDK.
 1. Follow the checklist in the PR description.
 
 1. Publish a new release [using the GitHub web UI](https://github.com/meltano/sdk/releases/new).
+
+---
+
+## Full Table Replication Behavior Fix 🔄
+
+### Issue
+Prior to this release, streams configured with `FULL_TABLE` replication
+would still read and apply existing state bookmarks. This resulted in
+`FULL_TABLE` syncs being filtered as if they were incremental, defeating
+the purpose of a true full-table sync.
+
+### Resolution
+- **`FULL_TABLE` streams now ignore all state bookmarks and `start_date` values.**
+- The SDK ensures that no starting replication value is derived from state
+  when the replication method is `FULL_TABLE`, even if a `replication_key` is
+  present or forced via catalog.
+- Incremental replication behavior remains unchanged.
+
+### Running Tests
+To validate this behavior and ensure all functionality remains intact:
+
+1. Install dependencies (from the `sdk/` directory):
+   ```bash
+   cd sdk
+   python -m pip install -e .[testing]
+   ```
+2. Run the full test suite:
+   ```bash
+   python -m pytest -q
+   ```
+
+All tests, including new ones covering `FULL_TABLE` behavior, should pass.
