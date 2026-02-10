@@ -1,0 +1,11 @@
+When a stream’s replication method is explicitly set or forced to `FULL_TABLE`, the system still reads an existing bookmark from state and uses it as the starting replication point. This causes records to be filtered as if the stream were incremental, so `FULL_TABLE` does not consistently produce a true full-table sync.
+
+The expected behavior is that any stream using `FULL_TABLE` should completely ignore state bookmarks, derive no starting replication value from state, and always emit all records.
+
+The current behavior is that a bookmark is still retrieved from state, treated as a starting point, and used to filter records.
+
+Before running tests, project dependencies must be installed. At the moment, running `python -m pytest -q` fails. After the fix, all tests must pass.
+
+The change should include an update to the README with a short summary of the issue, a description of the behavioral change, and instructions for running tests. It should also include code changes and tests that cover the forced `FULL_TABLE` case and confirm that incremental streams still honor bookmarks.
+
+Acceptance criteria: forced `FULL_TABLE` never applies state bookmarks, incremental replication remains unchanged, and `python -m pytest -q` passes successfully.

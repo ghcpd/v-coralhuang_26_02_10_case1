@@ -376,7 +376,7 @@ class Stream(metaclass=abc.ABCMeta):
         value = None
         state = self.get_context_state(context)
 
-        if self.replication_key:
+        if self.replication_method == REPLICATION_INCREMENTAL and self.replication_key:
             replication_key_value = state.get("replication_key_value")
             if replication_key_value and self.replication_key == state.get(
                 "replication_key",
