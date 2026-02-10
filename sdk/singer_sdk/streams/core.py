@@ -373,6 +373,13 @@ class Stream(metaclass=abc.ABCMeta):
         Args:
             context: Stream partition or context dictionary.
         """
+        # For FULL_TABLE replication, do not use any starting replication value
+        # from state bookmarks. FULL_TABLE should always emit all records.
+        if self.replication_method == REPLICATION_FULL_TABLE:
+            state = self.get_context_state(context)
+            write_starting_replication_value(state, None)
+            return
+
         value = None
         state = self.get_context_state(context)
 

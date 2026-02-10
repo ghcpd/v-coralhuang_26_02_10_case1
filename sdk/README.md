@@ -67,6 +67,27 @@ If you want to get started with Meltano, we suggest you:
 - See our [online documentation](https://sdk.meltano.com) for instructions on how
 to get started with the SDK.
 
+## Testing
+
+To run the test suite:
+
+```console
+$ python -m pytest -q
+```
+
+This will execute all tests in the project, including tests for replication methods and state management.
+
+### FULL_TABLE Replication Fix
+
+A recent fix ensures that streams with `FULL_TABLE` replication method properly ignore state bookmarks and always emit all records in a complete sync. Previously, even when a stream's replication method was set to `FULL_TABLE`, the system would still read and apply bookmarks from state, causing records to be filtered as if the stream were using incremental replication.
+
+**Behavior Change**: Streams using `FULL_TABLE` replication (either by default or when forced via catalog) will now:
+- Never apply state bookmarks to filter records
+- Always emit all records from the source system
+- Derive no starting replication value from prior state
+
+**Incremental streams remain unchanged** and continue to honor state bookmarks as expected.
+
 ## Contributing back to the SDK
 
 - For more information on how to contribute, see our [Contributors Guide](https://sdk.meltano.com/en/latest/CONTRIBUTING.html).
