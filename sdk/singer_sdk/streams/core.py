@@ -244,8 +244,11 @@ class Stream(metaclass=abc.ABCMeta):
         Returns:
             Starting replication value.
         """
-        state = self.get_context_state(context)
+        # FULL_TABLE replication should ignore any existing state bookmarks
+        if self.replication_method == REPLICATION_FULL_TABLE:
+            return None
 
+        state = self.get_context_state(context)
         return get_starting_replication_value(state)
 
     def get_starting_timestamp(self, context: dict | None) -> datetime.datetime | None:
@@ -373,6 +376,12 @@ class Stream(metaclass=abc.ABCMeta):
         Args:
             context: Stream partition or context dictionary.
         """
+        # For FULL_TABLE we should always ignore existing bookmarks and start fresh
+        if self.replication_method == REPLICATION_FULL_TABLE:
+            state = self.get_context_state(context)
+            write_starting_replication_value(state, None)
+            return
+
         value = None
         state = self.get_context_state(context)
 
